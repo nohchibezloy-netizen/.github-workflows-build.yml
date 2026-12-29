@@ -1,10 +1,5 @@
 name: Build Gojo Game APK
-
-on:
-  push:
-    branches: [ main, master ]
-  workflow_dispatch:
-
+on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -20,70 +15,50 @@ jobs:
       - name: Build Gojo Hub
         run: |
           python3 -c '
-          import base64, os
+          import zlib, base64, os
           os.makedirs("app/src/main/res/drawable", exist_ok=True)
           os.makedirs("app/src/main/java/com/gojo/game", exist_ok=True)
           ns = base64.b64decode("aHR0cDovL3NjaGVtYXMuYW5kcm9pZC5jb20vYXBrL3Jlcy9hbmRyb2lk").decode()
           open("app/src/main/AndroidManifest.xml","w").write(f"""<?xml version="1.0" encoding="utf-8"?><manifest xmlns:android="{ns}"><uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/><application android:allowBackup="true" android:icon="@drawable/ic_gojo_launcher" android:label="Gojo Game" android:theme="@android:style/Theme.DeviceDefault.NoActionBar"><activity android:name=".MainActivity" android:exported="true" android:screenOrientation="portrait" android:windowSoftInputMode="stateHidden"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity></application></manifest>""")
-          open("app/src/main/res/drawable/ic_gojo_launcher.xml","w").write(f"""<vector xmlns:android="{ns}" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><path android:fillColor="#080A14" android:pathData="M0,0h108v108h-108z"/><path android:fillColor="#16213E" android:pathData="M54,8 A46,46 0 1,0 54,100 A46,46 0 1,0 54,8 Z"/><path android:fillColor="#E2E8F0" android:pathData="M20,44 Q24,18 54,16 Q84,18 88,44 L80,38 L72,48 L62,36 L54,46 L46,36 L36,48 L28,38 Z"/><path android:fillColor="#CBD5E1" android:pathData="M24,42 L34,54 L42,42 L54,50 L66,42 L74,54 L84,42 L76,34 L54,32 L32,34 Z"/><path android:fillColor="#F1C27D" android:pathData="M30,46 L78,46 L74,76 Q54,88 34,76 Z"/><path android:fillColor="#00F0FF" android:pathData="M34,52 Q42,46 49,52 Q42,58 34,52 Z"/><path android:fillColor="#00F0FF" android:pathData="M59,52 Q66,46 74,52 Q66,58 59,52 Z"/><path android:fillColor="#FFFFFF" android:pathData="M41.5,52 A2.2,2.2 0 1,0 41.5,52.1 Z"/><path android:fillColor="#FFFFFF" android:pathData="M66.5,52 A2.2,2.2 0 1,0 66.5,52.1 Z"/><path android:fillColor="#1E293B" android:pathData="M22,74 Q54,66 86,74 L92,108 L16,108 Z"/><path android:fillColor="#E0AA94" android:pathData="M50,56 L58,56 L59,96 L49,96 Z"/><path android:fillColor="#C6866E" android:pathData="M54,56 L58,56 L59,96 L54,96 Z"/></vector>""")
+          open("app/src/main/res/drawable/ic_gojo_launcher.xml","w").write(f"""<vector xmlns:android="{ns}" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><path android:fillColor="#080A14" android:pathData="M0,0h108v108h-108z"/><path android:fillColor="#16213E" android:pathData="M54,8 A46,46 0 1,0 54,100 A46,46 0 1,0 54,8 Z"/><path android:fillColor="#E2E8F0" android:pathData="M20,44 Q24,18 54,16 Q84,18 88,44 L80,38 L72,48 L62,36 L54,46 L46,36 L36,48 L28,38 Z"/><path android:fillColor="#F1C27D" android:pathData="M30,46 L78,46 L74,76 Q54,88 34,76 Z"/><path android:fillColor="#00F0FF" android:pathData="M34,52 Q42,46 49,52 Q42,58 34,52 Z"/><path android:fillColor="#00F0FF" android:pathData="M59,52 Q66,46 74,52 Q66,58 59,52 Z"/><path android:fillColor="#FFFFFF" android:pathData="M41.5,52 A2.2,2.2 0 1,0 41.5,52.1 Z"/><path android:fillColor="#FFFFFF" android:pathData="M66.5,52 A2.2,2.2 0 1,0 66.5,52.1 Z"/><path android:fillColor="#1E293B" android:pathData="M22,74 Q54,66 86,74 L92,108 L16,108 Z"/><path android:fillColor="#E0AA94" android:pathData="M50,56 L58,56 L59,96 L49,96 Z"/></vector>""")
           java = """package com.gojo.game;
-import android.app.*;import android.content.*;import android.content.pm.*;import android.graphics.*;import android.graphics.drawable.*;import android.os.*;import android.text.*;import android.view.*;import android.widget.*;import java.util.*;
-public class MainActivity extends Activity {
- GridLayout grid; TextView counter, filter; boolean onlyGames=false; String q=""; List<AppItem> all=new ArrayList<>();
- static class AppItem { String name; ApplicationInfo info; Intent intent; boolean isGame; }
- protected void onCreate(Bundle b){
-  super.onCreate(b);
-  LinearLayout root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
-  root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{Color.parseColor("#13072E"),Color.parseColor("#04040A")}));
-  root.setPadding(36,56,36,24);
-  LinearLayout hd=new LinearLayout(this); hd.setOrientation(LinearLayout.VERTICAL);
-  GradientDrawable hbg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{Color.parseColor("#2A0845"),Color.parseColor("#0B2545")});
-  hbg.setCornerRadius(36); hbg.setStroke(2,Color.parseColor("#00E5FF")); hd.setBackground(hbg); hd.setPadding(36,32,36,32);
-  TextView bg=new TextView(this); bg.setText("DOMAIN EXPANSION // INFINITE VOID"); bg.setTextColor(Color.parseColor("#00E5FF")); bg.setTextSize(11); bg.setTypeface(Typeface.DEFAULT_BOLD); hd.addView(bg);
-  TextView ti=new TextView(this); ti.setText("GOJO GAME HUB"); ti.setTextColor(Color.WHITE); ti.setTextSize(26); ti.setTypeface(Typeface.DEFAULT_BOLD); ti.setPadding(0,6,0,8); hd.addView(ti);
-  LinearLayout sr=new LinearLayout(this); sr.setOrientation(LinearLayout.HORIZONTAL); sr.setGravity(Gravity.CENTER_VERTICAL);
-  counter=new TextView(this); counter.setTextColor(Color.parseColor("#C77DFF")); counter.setTextSize(13); counter.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1f)); sr.addView(counter);
-  filter=new TextView(this); filter.setText("ВСЕ ПРИЛОЖЕНИЯ"); filter.setTextColor(Color.parseColor("#050510")); filter.setTextSize(11); filter.setTypeface(Typeface.DEFAULT_BOLD); filter.setPadding(24,12,24,12);
-  GradientDrawable pl=new GradientDrawable(); pl.setColor(Color.parseColor("#00E5FF")); pl.setCornerRadius(50); filter.setBackground(pl);
-  filter.setOnClickListener(v->{onlyGames=!onlyGames;filter.setText(onlyGames?"ТОЛЬКО ИГРЫ":"ВСЕ ПРИЛОЖЕНИЯ");pl.setColor(onlyGames?Color.parseColor("#C77DFF"):Color.parseColor("#00E5FF"));render();});
-  sr.addView(filter); hd.addView(sr);
-  LinearLayout.LayoutParams hp=new LinearLayout.LayoutParams(-1,-2); hp.setMargins(0,0,0,24); hd.setLayoutParams(hp); root.addView(hd);
-  EditText ed=new EditText(this); ed.setHint("Поиск игры..."); ed.setHintTextColor(Color.parseColor("#7A7599")); ed.setTextColor(Color.WHITE); ed.setSingleLine(true); ed.setPadding(36,24,36,24);
-  GradientDrawable sb=new GradientDrawable(); sb.setColor(Color.parseColor("#141229")); sb.setCornerRadius(28); sb.setStroke(2,Color.parseColor("#4C1D95")); ed.setBackground(sb);
-  LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,-2); sp.setMargins(0,0,0,24); ed.setLayoutParams(sp);
-  ed.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int a,int b,int c){}public void onTextChanged(CharSequence s,int a,int b,int c){q=s.toString().toLowerCase().trim();render();}public void afterTextChanged(Editable s){}});
-  root.addView(ed);
-  ScrollView sc=new ScrollView(this); grid=new GridLayout(this); grid.setColumnCount(2); sc.addView(grid); root.addView(sc);
-  PackageManager pm=getPackageManager();
-  for(ApplicationInfo a:pm.getInstalledApplications(0)){
-   Intent i=pm.getLaunchIntentForPackage(a.packageName);
-   if(i!=null && !a.packageName.equals(getPackageName())){
-    boolean sys=(a.flags&ApplicationInfo.FLAG_SYSTEM)!=0;
-    boolean gm=(a.category==ApplicationInfo.CATEGORY_GAME)||((a.flags&ApplicationInfo.FLAG_IS_GAME)!=0);
-    if(gm||!sys){AppItem it=new AppItem();it.name=pm.getApplicationLabel(a).toString();it.info=a;it.intent=i;it.isGame=gm;all.add(it);}
-   }
-  }
-  Collections.sort(all,(a,c)->a.isGame!=c.isGame?(a.isGame?-1:1):a.name.compareToIgnoreCase(c.name));
-  render(); setContentView(root);
- }
- void render(){
-  grid.removeAllViews(); PackageManager pm=getPackageManager(); int cnt=0, cw=(getResources().getDisplayMetrics().widthPixels-96)/2;
-  for(AppItem it:all){
-   if(onlyGames&&!it.isGame)continue; if(!q.isEmpty()&&!it.name.toLowerCase().contains(q))continue; cnt++;
-   LinearLayout cd=new LinearLayout(this); cd.setOrientation(LinearLayout.VERTICAL); cd.setGravity(Gravity.CENTER_HORIZONTAL); cd.setPadding(24,32,24,28);
-   GradientDrawable cb=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{Color.parseColor("#1D1138"),Color.parseColor("#0F0C24")});
-   cb.setCornerRadius(34); cb.setStroke(2,it.isGame?Color.parseColor("#00E5FF"):Color.parseColor("#5B21B6")); cd.setBackground(cb);
-   GridLayout.LayoutParams p=new GridLayout.LayoutParams(); p.width=cw; p.setMargins(6,6,6,18); cd.setLayoutParams(p);
-   ImageView iv=new ImageView(this); iv.setImageDrawable(pm.getApplicationIcon(it.info)); LinearLayout.LayoutParams ip=new LinearLayout.LayoutParams(135,135); ip.setMargins(0,0,0,20); iv.setLayoutParams(ip); cd.addView(iv);
-   TextView nm=new TextView(this); nm.setText(it.name); nm.setTextColor(Color.WHITE); nm.setTextSize(15); nm.setTypeface(Typeface.DEFAULT_BOLD); nm.setGravity(Gravity.CENTER); nm.setMaxLines(1); nm.setEllipsize(TextUtils.TruncateAt.END); nm.setPadding(0,0,0,18); cd.addView(nm);
-   TextView bt=new TextView(this); bt.setText(it.isGame?"ИГРАТЬ":"ОТКРЫТЬ"); bt.setTextColor(Color.WHITE); bt.setTextSize(12); bt.setTypeface(Typeface.DEFAULT_BOLD); bt.setGravity(Gravity.CENTER); bt.setPadding(0,14,0,14);
-   GradientDrawable bb=new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,it.isGame?new int[]{Color.parseColor("#7B2CBF"),Color.parseColor("#00B4D8")}:new int[]{Color.parseColor("#3B0764"),Color.parseColor("#581C87")});
-   bb.setCornerRadius(24); bt.setBackground(bb); bt.setLayoutParams(new LinearLayout.LayoutParams(-1,-2)); cd.addView(bt);
-   cd.setOnClickListener(v->startActivity(it.intent)); grid.addView(cd);
-  }
-  counter.setText("Найдено: "+cnt);
- }
-}"""
+          import android.app.*;import android.content.*;import android.content.pm.*;import android.graphics.*;import android.graphics.drawable.*;import android.os.*;import android.text.*;import android.view.*;import android.widget.*;import java.util.*;
+          public class MainActivity extends Activity{
+          GridLayout g;TextView c,f;boolean og=false;String q="";List<I> l=new ArrayList<>();
+          static class I{String n;ApplicationInfo a;Intent i;boolean g;}
+          protected void onCreate(Bundle b){super.onCreate(b);try{ui();}catch(Throwable e){}}
+          void ui(){
+          LinearLayout r=new LinearLayout(this);r.setOrientation(1);r.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0xFF13072E,0xFF04040A}));r.setPadding(36,56,36,24);
+          LinearLayout h=new LinearLayout(this);h.setOrientation(1);GradientDrawable hb=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xFF2A0845,0xFF0B2545});hb.setCornerRadius(36);hb.setStroke(2,0xFF00E5FF);h.setBackground(hb);h.setPadding(36,32,36,32);
+          TextView t=new TextView(this);t.setText("GOJO GAME HUB");t.setTextColor(-1);t.setTextSize(25);t.setTypeface(Typeface.DEFAULT_BOLD);h.addView(t);
+          LinearLayout sr=new LinearLayout(this);sr.setGravity(16);c=new TextView(this);c.setTextColor(0xFFC77DFF);c.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1f));sr.addView(c);
+          f=new TextView(this);f.setText("ВСЕ");f.setTextColor(0xFF050510);f.setTextSize(11);f.setTypeface(Typeface.DEFAULT_BOLD);f.setPadding(28,12,28,12);
+          GradientDrawable pl=new GradientDrawable();pl.setColor(0xFF00E5FF);pl.setCornerRadius(50);f.setBackground(pl);
+          f.setOnClickListener(v->{og=!og;f.setText(og?"ИГРЫ":"ВСЕ");pl.setColor(og?0xFFC77DFF:0xFF00E5FF);rn();});sr.addView(f);h.addView(sr);
+          LinearLayout.LayoutParams hp=new LinearLayout.LayoutParams(-1,-2);hp.setMargins(0,0,0,24);h.setLayoutParams(hp);r.addView(h);
+          EditText ed=new EditText(this);ed.setHint("Поиск...");ed.setHintTextColor(0xFF7A7599);ed.setTextColor(-1);ed.setSingleLine(true);ed.setPadding(36,22,36,22);
+          GradientDrawable sb=new GradientDrawable();sb.setColor(0xFF141229);sb.setCornerRadius(28);sb.setStroke(2,0xFF4C1D95);ed.setBackground(sb);
+          LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,-2);sp.setMargins(0,0,0,24);ed.setLayoutParams(sp);
+          ed.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int a,int b,int c){}public void onTextChanged(CharSequence s,int a,int b,int c){q=s.toString().toLowerCase().trim();rn();}public void afterTextChanged(Editable s){}});r.addView(ed);
+          ScrollView sc=new ScrollView(this);g=new GridLayout(this);g.setColumnCount(2);sc.addView(g);r.addView(sc);
+          PackageManager pm=getPackageManager();
+          for(ApplicationInfo a:pm.getInstalledApplications(0)){Intent i=pm.getLaunchIntentForPackage(a.packageName);if(i!=null&&!a.packageName.equals(getPackageName())){boolean sys=(a.flags&1)!=0,gm=(a.category==0)||((a.flags&33554432)!=0);if(gm||!sys){I it=new I();it.n=pm.getApplicationLabel(a).toString();it.a=a;it.i=i;it.g=gm;l.add(it);}}}
+          Collections.sort(l,(a,b)->a.g!=b.g?(a.g?-1:1):a.n.compareToIgnoreCase(b.n));rn();setContentView(r);
+          }
+          void rn(){
+          g.removeAllViews();PackageManager pm=getPackageManager();int cnt=0,cw=(getResources().getDisplayMetrics().widthPixels-96)/2;
+          for(I it:l){if(og&&!it.g)continue;if(!q.isEmpty()&&!it.n.toLowerCase().contains(q))continue;cnt++;
+          LinearLayout cd=new LinearLayout(this);cd.setOrientation(1);cd.setGravity(1);cd.setPadding(24,32,24,28);
+          GradientDrawable cb=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0xFF1D1138,0xFF0F0C24});cb.setCornerRadius(34);cb.setStroke(2,it.g?0xFF00E5FF:0xFF5B21B6);cd.setBackground(cb);
+          GridLayout.LayoutParams p=new GridLayout.LayoutParams();p.width=cw;p.setMargins(6,6,6,18);cd.setLayoutParams(p);
+          ImageView iv=new ImageView(this);iv.setImageDrawable(pm.getApplicationIcon(it.a));LinearLayout.LayoutParams ip=new LinearLayout.LayoutParams(135,135);ip.setMargins(0,0,0,20);iv.setLayoutParams(ip);cd.addView(iv);
+          TextView nm=new TextView(this);nm.setText(it.n);nm.setTextColor(-1);nm.setTextSize(15);nm.setTypeface(Typeface.DEFAULT_BOLD);nm.setGravity(17);nm.setMaxLines(1);nm.setEllipsize(TextUtils.TruncateAt.END);nm.setPadding(0,0,0,18);cd.addView(nm);
+          TextView bt=new TextView(this);bt.setText(it.g?"ИГРАТЬ":"ОТКРЫТЬ");bt.setTextColor(-1);bt.setTextSize(12);bt.setTypeface(Typeface.DEFAULT_BOLD);bt.setGravity(17);bt.setPadding(0,14,0,14);
+          GradientDrawable bb=new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,it.g?new int[]{0xFF7B2CBF,0xFF00B4D8}:new int[]{0xFF3B0764,0xFF581C87});bb.setCornerRadius(24);bt.setBackground(bb);bt.setLayoutParams(new LinearLayout.LayoutParams(-1,-2));cd.addView(bt);
+          cd.setOnClickListener(v->{try{startActivity(it.i);}catch(Exception e){}});g.addView(cd);
+          }
+          c.setText("Найдено: "+cnt);
+          }}"""
           open("app/src/main/java/com/gojo/game/MainActivity.java","w").write(java)
           '
           gradle assembleDebug
