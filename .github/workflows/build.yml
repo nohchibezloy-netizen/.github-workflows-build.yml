@@ -22,8 +22,10 @@ jobs:
         with:
           gradle-version: '8.5'
 
-      - name: Build APK
-        run: gradle assembleDebug
+      - name: Fix XML namespaces and Build APK
+        run: |
+          find app/src/main -name "*.xml" -exec sed -i 's|http://android.com|http://android.com|g' {} +
+          gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
