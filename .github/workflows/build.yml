@@ -22,16 +22,19 @@ jobs:
         with:
           gradle-version: '8.5'
 
-      - name: Write clean XML and Build APK
+      - name: Build Game Launcher APK
         run: |
           python3 -c '
           import base64, os
           ns = base64.b64decode("aHR0cDovL3NjaGVtYXMuYW5kcm9pZC5jb20vYXBrL3Jlcy9hbmRyb2lk").decode()
           os.makedirs("app/src/main/res/drawable", exist_ok=True)
+          os.makedirs("app/src/main/java/com/gojo/game", exist_ok=True)
+
           with open("app/src/main/AndroidManifest.xml", "w") as f:
               f.write(f"""<?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="{ns}">
-              <application android:allowBackup="true" android:icon="@drawable/ic_gojo_launcher" android:label="Gojo Game" android:theme="@style/Theme.AppCompat.NoActionBar">
+              <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+              <application android:allowBackup="true" android:icon="@drawable/ic_gojo_launcher" android:label="Gojo Game" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
                   <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="portrait">
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN" />
@@ -40,6 +43,7 @@ jobs:
                   </activity>
               </application>
           </manifest>""")
+
           with open("app/src/main/res/drawable/ic_gojo_launcher.xml", "w") as f:
               f.write(f"""<vector xmlns:android="{ns}" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
               <path android:fillColor="#0B0719" android:pathData="M0,0h108v108h-108z"/>
@@ -51,6 +55,98 @@ jobs:
               <path android:fillColor="#FFFFFF" android:pathData="M66,48 A2,2 0 1,0 66,52 A2,2 0 1,0 66,48 Z"/>
               <path android:fillColor="#E0AAFF" android:pathData="M54,64 A7,7 0 1,0 54,78 A7,7 0 1,0 54,64 Z"/>
           </vector>""")
+
+          java_code = """package com.gojo.game;
+
+          import android.app.Activity;
+          import android.content.Intent;
+          import android.content.pm.ApplicationInfo;
+          import android.content.pm.PackageManager;
+          import android.graphics.Color;
+          import android.graphics.drawable.GradientDrawable;
+          import android.os.Bundle;
+          import android.view.Gravity;
+          import android.widget.ImageView;
+          import android.widget.LinearLayout;
+          import android.widget.ScrollView;
+          import android.widget.TextView;
+          import java.util.List;
+
+          public class MainActivity extends Activity {
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+
+                  LinearLayout root = new LinearLayout(this);
+                  root.setOrientation(LinearLayout.VERTICAL);
+                  root.setBackgroundColor(Color.parseColor("#0B0719"));
+                  root.setPadding(40, 60, 40, 40);
+
+                  TextView title = new TextView(this);
+                  title.setText("GOJO GAME LAUNCHER");
+                  title.setTextColor(Color.parseColor("#00E5FF"));
+                  title.setTextSize(24);
+                  title.setGravity(Gravity.CENTER);
+                  title.setPadding(0, 0, 0, 40);
+                  root.addView(title);
+
+                  ScrollView scroll = new ScrollView(this);
+                  LinearLayout list = new LinearLayout(this);
+                  list.setOrientation(LinearLayout.VERTICAL);
+                  scroll.addView(list);
+                  root.addView(scroll);
+
+                  PackageManager pm = getPackageManager();
+                  List<ApplicationInfo> apps = pm.getInstalledApplications(PackageManager.GET_META_DATA);
+
+                  for (ApplicationInfo app : apps) {
+                      Intent launchIntent = pm.getLaunchIntentForPackage(app.packageName);
+                      if (launchIntent != null && !app.packageName.equals(getPackageName())) {
+                          boolean isSystem = (app.flags & ApplicationInfo.FLAG_SYSTEM) != 0;
+                          boolean isGame = (app.category == ApplicationInfo.CATEGORY_GAME) || (app.flags & ApplicationInfo.FLAG_IS_GAME) != 0;
+                          if (isGame || !isSystem) {
+                              LinearLayout card = new LinearLayout(this);
+                              card.setOrientation(LinearLayout.HORIZONTAL);
+                              card.setGravity(Gravity.CENTER_VERTICAL);
+                              card.setPadding(30, 25, 30, 25);
+
+                              GradientDrawable bg = new GradientDrawable();
+                              bg.setColor(Color.parseColor("#1B0B3B"));
+                              bg.setCornerRadius(32);
+                              bg.setStroke(2, Color.parseColor("#7B2CBF"));
+                              card.setBackground(bg);
+
+                              LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                                  LinearLayout.LayoutParams.MATCH_PARENT,
+                                  LinearLayout.LayoutParams.WRAP_CONTENT
+                              );
+                              params.setMargins(0, 0, 0, 24);
+                              card.setLayoutParams(params);
+
+                              ImageView icon = new ImageView(this);
+                              icon.setImageDrawable(pm.getApplicationIcon(app));
+                              LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(110, 110);
+                              iconParams.setMargins(0, 0, 30, 0);
+                              icon.setLayoutParams(iconParams);
+                              card.addView(icon);
+
+                              TextView name = new TextView(this);
+                              name.setText(pm.getApplicationLabel(app));
+                              name.setTextColor(Color.WHITE);
+                              name.setTextSize(18);
+                              card.addView(name);
+
+                              card.setOnClickListener(v -> startActivity(launchIntent));
+                              list.addView(card);
+                          }
+                      }
+                  }
+                  setContentView(root);
+              }
+          }
+          """
+          with open("app/src/main/java/com/gojo/game/MainActivity.java", "w") as f:
+              f.write(java_code)
           '
           gradle assembleDebug
 
