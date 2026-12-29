@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Gojo Game</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: 'Segoe UI', sans-serif; }
+  body { background: radial-gradient(circle at top, #1b0b3b, #070410 80%); color: #fff; min-height: 100vh; display: flex; flex-direction: column; align-items: center; overflow: hidden; }
+  header { text-align: center; padding: 28px 16px 12px; }
+  h1 { font-size: 32px; letter-spacing: 2px; background: linear-gradient(90deg, #00e5ff, #c77dff, #ff2a85); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 0 20px rgba(199,125,255,0.4); }
+  p.sub { color: #a594c7; font-size: 13px; margin-top: 4px; }
+  .menu { width: 92%; max-width: 420px; display: flex; flex-direction: column; gap: 14px; margin-top: 16px; }
+  .card { background: rgba(255,255,255,0.06); border: 1px solid rgba(199,125,255,0.3); border-radius: 18px; padding: 18px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 8px 24px rgba(0,0,0,0.4); transition: 0.2s; }
+  .card:active { transform: scale(0.97); border-color: #00e5ff; }
+  .card h2 { font-size: 18px; color: #f3e8ff; }
+  .card span { font-size: 12px; color: #9d8ec2; }
+  .btn { background: linear-gradient(135deg, #7b2cbf, #00b4d8); border: none; color: #fff; padding: 10px 18px; border-radius: 12px; font-weight: bold; font-size: 14px; }
+  .screen { display: none; width: 100%; height: 100vh; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+  .active { display: flex; }
+  .top-bar { position: absolute; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; }
+  .back-btn { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 8px 14px; border-radius: 10px; font-size: 14px; }
+  canvas { background: #0c061d; border: 2px solid #7b2cbf; border-radius: 16px; box-shadow: 0 0 25px rgba(123,44,191,0.5); }
+  .controls { display: grid; grid-template-columns: repeat(3, 64px); gap: 8px; margin-top: 16px; }
+  .c-btn { height: 56px; background: rgba(255,255,255,0.1); border: 1px solid #7b2cbf; border-radius: 14px; color: #fff; font-size: 22px; }
+  .grid2048 { display: grid; grid-template-columns: repeat(4, 72px); gap: 8px; background: #160a2c; padding: 10px; border-radius: 14px; border: 2px solid #00e5ff; }
+  .cell { width: 72px; height: 72px; background: rgba(255,255,255,0.06); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: bold; color: #fff; }
+</style>
+</head>
+<body>
+
+<div id="menuScreen" class="screen active" style="justify-content: flex-start;">
+  <header>
+    <h1>GOJO GAME</h1>
+    <p class="sub">Бесконечная коллекция мини-игр</p>
+  </header>
+  <div class="menu">
+    <div class="card" onclick="openGame('purple')">
+      <div><h2>Hollow Purple</h2><span>Тапай и пролетай сквозь барьеры</span></div>
+      <button class="btn">Играть</button>
+    </div>
+    <div class="card" onclick="openGame('snake')">
+      <div><h2>Six Eyes Snake</h2><span>Неоновая змейка на реакцию</span></div>
+      <button class="btn">Играть</button>
+    </div>
+    <div class="card" onclick="openGame('2048')">
+      <div><h2>Domain 2048</h2><span>Свайпай и объединяй энергию</span></div>
+      <button class="btn">Играть</button>
+    </div>
+  </div>
+</div>
+
+<div id="purpleScreen" class="screen">
+  <div class="top-bar"><button class="back-btn" onclick="goHome()">← Меню</button><div id="pScore">Счёт: 0</div></div>
+  <canvas id="pCanvas" width="320" height="460"></canvas>
+  <p style="margin-top:12px;color:#a594c7;font-size:13px;">Нажимай на экран, чтобы удерживать сферу</p>
+</div>
+
+<div id="snakeScreen" class="screen">
+  <div class="top-bar"><button class="back-btn" onclick="goHome()">← Меню</button><div id="sScore">Счёт: 0</div></div>
+  <canvas id="sCanvas" width="300" height="300"></canvas>
+  <div class="controls">
+    <div></div><button class="c-btn" onclick="setDir(0,-1)">▲</button><div></div>
+    <button class="c-btn" onclick="setDir(-1,0)">◀</button><button class="c-btn" onclick="setDir(0,1)">▼</button><button class="c-btn" onclick="setDir(1,0)">▶</button>
+  </div>
+</div>
+
+<div id="g2048Screen" class="screen">
+  <div class="top-bar"><button class="back-btn" onclick="goHome()">← Меню</button><div id="gScore">Счёт: 0</div></div>
+  <div class="grid2048" id="grid2048"></div>
+  <div class="controls">
+    <div></div><button class="c-btn" onclick="move2048('up')">▲</button><div></div>
+    <button class="c-btn" onclick="move2048('left')">◀</button><button class="c-btn" onclick="move2048('down')">▼</button><button class="c-btn" onclick="move2048('right')">▶</button>
+  </div>
+</div>
+
+<script>
+let loopId = null;
+function goHome() {
+  clearInterval(loopId); cancelAnimationFrame(loopId);
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('menuScreen').classList.add('active');
+}
+function openGame(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  if (name === 'purple') { document.getElementById('purpleScreen').classList.add('active'); startPurple(); }
+  if (name === 'snake') { document.getElementById('snakeScreen').classList.add('active'); startSnake(); }
+  if (name === '2048') { document.getElementById('g2048Screen').classList.add('active'); start2048(); }
+}
+
+function startPurple() {
+  const c = document.getElementById('pCanvas'), ctx = c.getContext('2d');
+  let y = 200, v = 0, pipes = [], frame = 0, score = 0;
+  c.onpointerdown = () => v = -6.5;
+  function tick() {
+    ctx.fillStyle = '#0c061d'; ctx.fillRect(0,0,320,460);
+    v += 0.35; y += v;
+    if (frame % 95 === 0) {
+      let top = 60 + Math.random() * 200;
+      pipes.push({x: 320, top: top, gap: 130, passed: false});
+    }
+    ctx.fillStyle = '#00e5ff';
+    pipes.forEach(p => {
+      p.x -= 2.6;
+      ctx.fillRect(p.x, 0, 44, p.top);
+      ctx.fillRect(p.x, p.top + p.gap, 44, 460);
+      if (!p.passed && p.x + 44 < 70) { p.passed = true; score++; document.getElementById('pScore').innerText = 'Счёт: ' + score; }
+      if (70 + 12 > p.x && 70 - 12 < p.x + 44 && (y - 12 < p.top || y + 12 > p.top + p.gap)) { y = 200; v = 0; pipes = []; score = 0; document.getElementById('pScore').innerText = 'Счёт: 0'; }
+    });
+    if (y > 460 || y < 0) { y = 200; v = 0; pipes = []; score = 0; document.getElementById('pScore').innerText = 'Счёт: 0'; }
+    ctx.beginPath(); ctx.arc(70, y, 14, 0, Math.PI*2);
+    ctx.fillStyle = '#c77dff'; ctx.shadowColor = '#e0aaff'; ctx.shadowBlur = 15; ctx.fill(); ctx.shadowBlur = 0;
+    frame++; loopId = requestAnimationFrame(tick);
+  }
+  tick();
+}
+
+let dx = 1, dy = 0;
+function setDir(x, y) { if (dx !== -x && dy !== -y) { dx = x; dy = y; } }
+function startSnake() {
+  const c = document.getElementById('sCanvas'), ctx = c.getContext('2d');
+  let snake = [{x:7,y:7}], food = {x:11,y:7}, score = 0; dx = 1; dy = 0;
+  document.getElementById('sScore').innerText = 'Счёт: 0';
+  loopId = setInterval(() => {
+    let head = {x: (snake[0].x + dx + 15) % 15, y: (snake[0].y + dy + 15) % 15};
+    if (snake.some(s => s.x === head.x && s.y === head.y)) { snake = [{x:7,y:7}]; score = 0; document.getElementById('sScore').innerText = 'Счёт: 0'; return; }
+    snake.unshift(head);
+    if (head.x === food.x && head.y === food.y) {
+      score += 10; document.getElementById('sScore').innerText = 'Счёт: ' + score;
+      food = {x: Math.floor(Math.random()*15), y: Math.floor(Math.random()*15)};
+    } else snake.pop();
+    ctx.fillStyle = '#0c061d'; ctx.fillRect(0,0,300,300);
+    ctx.fillStyle = '#ff2a85'; ctx.fillRect(food.x*20+2, food.y*20+2, 16, 16);
+    snake.forEach((s, i) => { ctx.fillStyle = i === 0 ? '#00e5ff' : '#9d4edd'; ctx.fillRect(s.x*20+1, s.y*20+1, 18, 18); });
+  }, 140);
+}
+
+let board = [], score2048 = 0;
+function start2048() { board = Array(16).fill(0); score2048 = 0; addTile(); addTile(); render2048(); }
+function addTile() {
+  let empty = board.map((v,i)=>v===0?i:-1).filter(i=>i!==-1);
+  if (empty.length) board[empty[Math.floor(Math.random()*empty.length)]] = Math.random() < 0.9 ? 2 : 4;
+}
+function render2048() {
+  document.getElementById('gScore').innerText = 'Счёт: ' + score2048;
+  const g = document.getElementById('grid2048'); g.innerHTML = '';
+  board.forEach(v => {
+    let d = document.createElement('div'); d.className = 'cell';
+    if (v) { d.innerText = v; d.style.background = v >= 64 ? '#7b2cbf' : '#240046'; d.style.border = '1px solid #00e5ff'; }
+    g.appendChild(d);
+  });
+}
+function slide(row) {
+  let arr = row.filter(v => v);
+  for (let i = 0; i < arr.length - 1; i++) {
+    if (arr[i] === arr[i+1]) { arr[i] *= 2; score2048 += arr[i]; arr.splice(i+1, 1); }
+  }
+  while (arr.length < 4) arr.push(0);
+  return arr;
+}
+function move2048(dir) {
+  let old = board.join(',');
+  for (let i = 0; i < 4; i++) {
+    let row = [];
+    for (let j = 0; j < 4; j++) row.push(dir==='left'||dir==='right' ? board[i*4+j] : board[j*4+i]);
+    if (dir==='right'||dir==='down') row.reverse();
+    row = slide(row);
+    if (dir==='right'||dir==='down') row.reverse();
+    for (let j = 0; j < 4; j++) { if (dir==='left'||dir==='right') board[i*4+j] = row[j]; else board[j*4+i] = row[j]; }
+  }
+  if (old !== board.join(',')) { addTile(); render2048(); }
+}
+</script>
+</body>
+</html>
