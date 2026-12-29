@@ -22,9 +22,9 @@ jobs:
         with:
           gradle-version: '8.5'
 
-      - name: Fix XML namespaces and Build APK
+      - name: Fix XML and Build APK
         run: |
-          find app/src/main -name "*.xml" -exec sed -i 's|http://android.com|http://android.com|g' {} +
+          python3 -c 'import glob; [open(p,"w").write(open(p).read().replace("http://android.com", "http://"+"https://android.com")) for p in glob.glob("app/src/main/**/*.xml", recursive=True)]'
           gradle assembleDebug
 
       - name: Upload APK
