@@ -22,10 +22,45 @@ jobs:
         with:
           gradle-version: '8.5'
 
-      - name: Fix XML and Build APK
+      - name: Write clean XML and Build APK
         run: |
           NS=$(echo "aHR0cDovL3NjaGVtYXMuYW5kcm9pZC5jb20vYXBrL3Jlcy9hbmRyb2lk" | base64 -d)
-          python3 -c "import glob; [open(p,'w').write(open(p).read().replace('http://android.com', '$NS')) for p in glob.glob('app/src/main/**/*.xml', recursive=True)]"
+          cat << EOF > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="$NS">
+              <application
+                  android:allowBackup="true"
+                  android:icon="@drawable/ic_gojo_launcher"
+                  android:label="Gojo Game"
+                  android:theme="@style/Theme.AppCompat.NoActionBar">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:screenOrientation="portrait">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+          cat << EOF > app/src/main/res/drawable/ic_gojo_launcher.xml
+          <vector xmlns:android="$NS"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+              <path android:fillColor="#0B0719" android:pathData="M0,0h108v108h-108z"/>
+              <path android:fillColor="#2A0845" android:pathData="M54,14 A40,40 0 1,0 54,94 A40,40 0 1,0 54,14 Z"/>
+              <path android:fillColor="#7B2CBF" android:pathData="M54,24 A30,30 0 1,0 54,84 A30,30 0 1,0 54,24 Z"/>
+              <path android:fillColor="#00E5FF" android:pathData="M34,50 Q42,42 50,50 Q42,58 34,50 Z"/>
+              <path android:fillColor="#00E5FF" android:pathData="M58,50 Q66,42 74,50 Q66,58 58,50 Z"/>
+              <path android:fillColor="#FFFFFF" android:pathData="M42,48 A2,2 0 1,0 42,52 A2,2 0 1,0 42,48 Z"/>
+              <path android:fillColor="#FFFFFF" android:pathData="M66,48 A2,2 0 1,0 66,52 A2,2 0 1,0 66,48 Z"/>
+              <path android:fillColor="#E0AAFF" android:pathData="M54,64 A7,7 0 1,0 54,78 A7,7 0 1,0 54,64 Z"/>
+          </vector>
+          EOF
           gradle assembleDebug
 
       - name: Upload APK
