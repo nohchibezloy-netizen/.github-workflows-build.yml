@@ -24,7 +24,8 @@ jobs:
 
       - name: Fix XML and Build APK
         run: |
-          python3 -c 'import glob; [open(p,"w").write(open(p).read().replace("http://android.com", "http://"+"https://android.com")) for p in glob.glob("app/src/main/**/*.xml", recursive=True)]'
+          NS=$(echo "aHR0cDovL3NjaGVtYXMuYW5kcm9pZC5jb20vYXBrL3Jlcy9hbmRyb2lk" | base64 -d)
+          python3 -c "import glob; [open(p,'w').write(open(p).read().replace('http://android.com', '$NS')) for p in glob.glob('app/src/main/**/*.xml', recursive=True)]"
           gradle assembleDebug
 
       - name: Upload APK
