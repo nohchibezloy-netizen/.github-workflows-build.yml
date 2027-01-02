@@ -1,4 +1,4 @@
-name: Build Gojo Game APK
+name: Build Gojo Vault Pro
 on: [push, workflow_dispatch]
 jobs:
   build:
@@ -12,57 +12,67 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.5'
-      - name: Build Gojo Hub
+      - name: Build Gojo Vault
         run: |
           python3 -c '
-          import zlib, base64, os
+          import base64, os
           os.makedirs("app/src/main/res/drawable", exist_ok=True)
-          os.makedirs("app/src/main/java/com/gojo/game", exist_ok=True)
+          os.makedirs("app/src/main/java/com/gojo/vault", exist_ok=True)
           ns = base64.b64decode("aHR0cDovL3NjaGVtYXMuYW5kcm9pZC5jb20vYXBrL3Jlcy9hbmRyb2lk").decode()
-          open("app/src/main/AndroidManifest.xml","w").write(f"""<?xml version="1.0" encoding="utf-8"?><manifest xmlns:android="{ns}"><uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/><application android:allowBackup="true" android:icon="@drawable/ic_gojo_launcher" android:label="Gojo Game" android:theme="@android:style/Theme.DeviceDefault.NoActionBar"><activity android:name=".MainActivity" android:exported="true" android:screenOrientation="portrait" android:windowSoftInputMode="stateHidden"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity></application></manifest>""")
-          open("app/src/main/res/drawable/ic_gojo_launcher.xml","w").write(f"""<vector xmlns:android="{ns}" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><path android:fillColor="#080A14" android:pathData="M0,0h108v108h-108z"/><path android:fillColor="#16213E" android:pathData="M54,8 A46,46 0 1,0 54,100 A46,46 0 1,0 54,8 Z"/><path android:fillColor="#E2E8F0" android:pathData="M20,44 Q24,18 54,16 Q84,18 88,44 L80,38 L72,48 L62,36 L54,46 L46,36 L36,48 L28,38 Z"/><path android:fillColor="#F1C27D" android:pathData="M30,46 L78,46 L74,76 Q54,88 34,76 Z"/><path android:fillColor="#00F0FF" android:pathData="M34,52 Q42,46 49,52 Q42,58 34,52 Z"/><path android:fillColor="#00F0FF" android:pathData="M59,52 Q66,46 74,52 Q66,58 59,52 Z"/><path android:fillColor="#FFFFFF" android:pathData="M41.5,52 A2.2,2.2 0 1,0 41.5,52.1 Z"/><path android:fillColor="#FFFFFF" android:pathData="M66.5,52 A2.2,2.2 0 1,0 66.5,52.1 Z"/><path android:fillColor="#1E293B" android:pathData="M22,74 Q54,66 86,74 L92,108 L16,108 Z"/><path android:fillColor="#E0AA94" android:pathData="M50,56 L58,56 L59,96 L49,96 Z"/></vector>""")
-          java = """package com.gojo.game;
-          import android.app.*;import android.content.*;import android.content.pm.*;import android.graphics.*;import android.graphics.drawable.*;import android.os.*;import android.text.*;import android.view.*;import android.widget.*;import java.util.*;
-          public class MainActivity extends Activity{
-          GridLayout g;TextView c,f;boolean og=false;String q="";List<I> l=new ArrayList<>();
-          static class I{String n;ApplicationInfo a;Intent i;boolean g;}
-          protected void onCreate(Bundle b){super.onCreate(b);try{ui();}catch(Throwable e){}}
-          void ui(){
-          LinearLayout r=new LinearLayout(this);r.setOrientation(1);r.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0xFF13072E,0xFF04040A}));r.setPadding(36,56,36,24);
-          LinearLayout h=new LinearLayout(this);h.setOrientation(1);GradientDrawable hb=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xFF2A0845,0xFF0B2545});hb.setCornerRadius(36);hb.setStroke(2,0xFF00E5FF);h.setBackground(hb);h.setPadding(36,32,36,32);
-          TextView t=new TextView(this);t.setText("GOJO GAME HUB");t.setTextColor(-1);t.setTextSize(25);t.setTypeface(Typeface.DEFAULT_BOLD);h.addView(t);
-          LinearLayout sr=new LinearLayout(this);sr.setGravity(16);c=new TextView(this);c.setTextColor(0xFFC77DFF);c.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1f));sr.addView(c);
-          f=new TextView(this);f.setText("ВСЕ");f.setTextColor(0xFF050510);f.setTextSize(11);f.setTypeface(Typeface.DEFAULT_BOLD);f.setPadding(28,12,28,12);
-          GradientDrawable pl=new GradientDrawable();pl.setColor(0xFF00E5FF);pl.setCornerRadius(50);f.setBackground(pl);
-          f.setOnClickListener(v->{og=!og;f.setText(og?"ИГРЫ":"ВСЕ");pl.setColor(og?0xFFC77DFF:0xFF00E5FF);rn();});sr.addView(f);h.addView(sr);
-          LinearLayout.LayoutParams hp=new LinearLayout.LayoutParams(-1,-2);hp.setMargins(0,0,0,24);h.setLayoutParams(hp);r.addView(h);
-          EditText ed=new EditText(this);ed.setHint("Поиск...");ed.setHintTextColor(0xFF7A7599);ed.setTextColor(-1);ed.setSingleLine(true);ed.setPadding(36,22,36,22);
-          GradientDrawable sb=new GradientDrawable();sb.setColor(0xFF141229);sb.setCornerRadius(28);sb.setStroke(2,0xFF4C1D95);ed.setBackground(sb);
-          LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,-2);sp.setMargins(0,0,0,24);ed.setLayoutParams(sp);
-          ed.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int a,int b,int c){}public void onTextChanged(CharSequence s,int a,int b,int c){q=s.toString().toLowerCase().trim();rn();}public void afterTextChanged(Editable s){}});r.addView(ed);
-          ScrollView sc=new ScrollView(this);g=new GridLayout(this);g.setColumnCount(2);sc.addView(g);r.addView(sc);
-          PackageManager pm=getPackageManager();
-          for(ApplicationInfo a:pm.getInstalledApplications(0)){Intent i=pm.getLaunchIntentForPackage(a.packageName);if(i!=null&&!a.packageName.equals(getPackageName())){boolean sys=(a.flags&1)!=0,gm=(a.category==0)||((a.flags&33554432)!=0);if(gm||!sys){I it=new I();it.n=pm.getApplicationLabel(a).toString();it.a=a;it.i=i;it.g=gm;l.add(it);}}}
-          Collections.sort(l,(a,b)->a.g!=b.g?(a.g?-1:1):a.n.compareToIgnoreCase(b.n));rn();setContentView(r);
+          open("gradle.properties","w").write("android.useAndroidX=true\n")
+          open("settings.gradle","w").write("pluginManagement{repositories{google();mavenCentral();gradlePluginPortal()}}\ndependencyResolutionManagement{repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS);repositories{google();mavenCentral()}}\nrootProject.name=\"GojoVault\"\ninclude\":app\"\n")
+          open("build.gradle","w").write("plugins{id \"com.android.application\" version \"8.2.2\" apply false}\n")
+          open("app/build.gradle","w").write("plugins{id \"com.android.application\"}\nandroid{namespace \"com.gojo.vault\";compileSdk 34;defaultConfig{applicationId \"com.gojo.vault\";minSdk 24;targetSdk 34;versionCode 1;versionName \"2.0\"};compileOptions{sourceCompatibility JavaVersion.VERSION_17;targetCompatibility JavaVersion.VERSION_17}}\n")
+          open("app/src/main/AndroidManifest.xml","w").write(f"""<?xml version="1.0" encoding="utf-8"?><manifest xmlns:android="{ns}"><uses-permission android:name="android.permission.INTERNET"/><application android:allowBackup="true" android:icon="@drawable/ic_gojo" android:label="Gojo Vault" android:theme="@android:style/Theme.DeviceDefault.NoActionBar"><activity android:name=".MainActivity" android:exported="true" android:screenOrientation="portrait"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity></application></manifest>""")
+          open("app/src/main/res/drawable/ic_gojo.xml","w").write(f"""<vector xmlns:android="{ns}" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><path android:fillColor="#080A14" android:pathData="M0,0h108v108h-108z"/><path android:fillColor="#2A0845" android:pathData="M54,10 A44,44 0 1,0 54,98 A44,44 0 1,0 54,10 Z"/><path android:fillColor="#00E5FF" android:pathData="M32,50 Q42,42 50,50 Q42,58 32,50 Z"/><path android:fillColor="#00E5FF" android:pathData="M58,50 Q66,42 76,50 Q66,58 58,50 Z"/><path android:fillColor="#FFFFFF" android:pathData="M41,50 A2,2 0 1,0 41,50.1 Z"/><path android:fillColor="#FFFFFF" android:pathData="M67,50 A2,2 0 1,0 67,50.1 Z"/><path android:fillColor="#C77DFF" android:pathData="M54,66 A8,8 0 1,0 54,82 A8,8 0 1,0 54,66 Z"/></vector>""")
+          java = """package com.gojo.vault;
+          import android.app.*;import android.content.*;import android.graphics.*;import android.graphics.drawable.*;import android.media.*;import android.net.*;import android.os.*;import android.view.*;import android.widget.*;import java.net.*;
+          public class MainActivity extends Activity {
+          LinearLayout box; AudioTrack track; boolean playing = false;
+          protected void onCreate(Bundle b) {
+          super.onCreate(b);
+          LinearLayout root = new LinearLayout(this); root.setOrientation(1); root.setBackgroundColor(0xFF080614); root.setPadding(36, 56, 36, 24);
+          TextView t = new TextView(this); t.setText("GOJO VAULT // PRO"); t.setTextColor(0xFF00E5FF); t.setTextSize(24); t.setTypeface(Typeface.DEFAULT_BOLD); root.addView(t);
+          LinearLayout nav = new LinearLayout(this); nav.setPadding(0, 24, 0, 24);
+          String[] tabs = {"Сейф", "Пинг", "Ники", "Чат", "Звук"};
+          for (int i = 0; i < 5; i++) { final int idx = i; Button btn = new Button(this); btn.setText(tabs[i]); btn.setTextColor(-1); btn.setBackgroundColor(0xFF2A0845); LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1f); p.setMargins(4, 0, 4, 0); btn.setLayoutParams(p); btn.setOnClickListener(v -> showTab(idx)); nav.addView(btn); }
+          root.addView(nav);
+          ScrollView sc = new ScrollView(this); box = new LinearLayout(this); box.setOrientation(1); sc.addView(box); root.addView(sc);
+          setContentView(root); showTab(0);
           }
-          void rn(){
-          g.removeAllViews();PackageManager pm=getPackageManager();int cnt=0,cw=(getResources().getDisplayMetrics().widthPixels-96)/2;
-          for(I it:l){if(og&&!it.g)continue;if(!q.isEmpty()&&!it.n.toLowerCase().contains(q))continue;cnt++;
-          LinearLayout cd=new LinearLayout(this);cd.setOrientation(1);cd.setGravity(1);cd.setPadding(24,32,24,28);
-          GradientDrawable cb=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0xFF1D1138,0xFF0F0C24});cb.setCornerRadius(34);cb.setStroke(2,it.g?0xFF00E5FF:0xFF5B21B6);cd.setBackground(cb);
-          GridLayout.LayoutParams p=new GridLayout.LayoutParams();p.width=cw;p.setMargins(6,6,6,18);cd.setLayoutParams(p);
-          ImageView iv=new ImageView(this);iv.setImageDrawable(pm.getApplicationIcon(it.a));LinearLayout.LayoutParams ip=new LinearLayout.LayoutParams(135,135);ip.setMargins(0,0,0,20);iv.setLayoutParams(ip);cd.addView(iv);
-          TextView nm=new TextView(this);nm.setText(it.n);nm.setTextColor(-1);nm.setTextSize(15);nm.setTypeface(Typeface.DEFAULT_BOLD);nm.setGravity(17);nm.setMaxLines(1);nm.setEllipsize(TextUtils.TruncateAt.END);nm.setPadding(0,0,0,18);cd.addView(nm);
-          TextView bt=new TextView(this);bt.setText(it.g?"ИГРАТЬ":"ОТКРЫТЬ");bt.setTextColor(-1);bt.setTextSize(12);bt.setTypeface(Typeface.DEFAULT_BOLD);bt.setGravity(17);bt.setPadding(0,14,0,14);
-          GradientDrawable bb=new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,it.g?new int[]{0xFF7B2CBF,0xFF00B4D8}:new int[]{0xFF3B0764,0xFF581C87});bb.setCornerRadius(24);bt.setBackground(bb);bt.setLayoutParams(new LinearLayout.LayoutParams(-1,-2));cd.addView(bt);
-          cd.setOnClickListener(v->{try{startActivity(it.i);}catch(Exception e){}});g.addView(cd);
-          }
-          c.setText("Найдено: "+cnt);
+          void showTab(int i) {
+          box.removeAllViews(); SharedPreferences sp = getSharedPreferences("gv", 0);
+          if (i == 0) {
+          EditText pin = new EditText(this); pin.setHint("ПИН (4 цифры)"); pin.setTextColor(-1); pin.setHintTextColor(0xFF888888); box.addView(pin);
+          Button ok = new Button(this); ok.setText("Открыть сейф"); box.addView(ok);
+          LinearLayout vault = new LinearLayout(this); vault.setOrientation(1); vault.setVisibility(8); box.addView(vault);
+          ok.setOnClickListener(v -> { String p = pin.getText().toString(); String saved = sp.getString("pin", ""); if (p.length() < 4) return; if (saved.isEmpty()) { sp.edit().putString("pin", p).apply(); saved = p; } if (p.equals(saved)) { vault.setVisibility(0); refreshVault(vault, sp); } else Toast.makeText(this, "Неверный ПИН", 0).show(); });
+          } else if (i == 1) {
+          Button b = new Button(this); b.setText("Замерить пинг (1.1.1.1 / 8.8.8.8)"); box.addView(b);
+          TextView res = new TextView(this); res.setTextColor(0xFF00E5FF); res.setTextSize(18); res.setPadding(0, 24, 0, 0); box.addView(res);
+          b.setOnClickListener(v -> new Thread(() -> { String out = ""; for (String h : new String[]{"1.1.1.1", "8.8.8.8", "77.88.8.8"}) { try { long t1 = System.currentTimeMillis(); Socket s = new Socket(); s.connect(new InetSocketAddress(h, 53), 1500); s.close(); out += h + ": " + (System.currentTimeMillis() - t1) + " мс\\n"; } catch (Exception e) { out += h + ": Ошибка\\n"; } } String fOut = out; runOnUiThread(() -> res.setText(fOut)); }).start());
+          } else if (i == 2) {
+          EditText in = new EditText(this); in.setText("Gojo"); in.setTextColor(-1); box.addView(in);
+          Button b = new Button(this); b.setText("Создать ники и пароль"); box.addView(b);
+          b.setOnClickListener(v -> { String n = in.getText().toString(); String[] list = {"么・" + n + "・乡", "『" + n + "』★", "〆" + n + "ツ", "⚡" + n + "_X⚡", "Pass: G7#" + System.currentTimeMillis() % 100000 + "!"}; for (String s : list) { Button item = new Button(this); item.setText(s + " (Копировать)"); item.setOnClickListener(x -> { ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("g", s)); Toast.makeText(this, "Скопировано", 0).show(); }); box.addView(item); } });
+          } else if (i == 3) {
+          EditText num = new EditText(this); num.setHint("Номер (79991234567)"); num.setTextColor(-1); num.setHintTextColor(0xFF888888); box.addView(num);
+          Button wa = new Button(this); wa.setText("Открыть в WhatsApp"); wa.setOnClickListener(v -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me" + num.getText().toString().replaceAll("[^0-9]", ""))))); box.addView(wa);
+          Button tg = new Button(this); tg.setText("Открыть в Telegram"); tg.setOnClickListener(v -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me+" + num.getText().toString().replaceAll("[^0-9]", ""))))); box.addView(tg);
+          } else if (i == 4) {
+          Button snd = new Button(this); snd.setText("Включить очистку динамика 165 Гц"); box.addView(snd);
+          snd.setOnClickListener(v -> { if (playing) { playing = false; snd.setText("Включить очистку динамика 165 Гц"); return; } playing = true; snd.setText("Остановить звук"); new Thread(() -> { int sr = 44100; AudioTrack at = new AudioTrack(AudioManager.STREAM_MUSIC, sr, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT, sr * 2, AudioTrack.MODE_STREAM); at.play(); short[] buf = new short[4410]; double ph = 0; while (playing) { for (int k = 0; k < buf.length; k++) { buf[k] = (short) (Math.sin(ph) * 32000); ph += 2 * Math.PI * 165 / sr; } at.write(buf, 0, buf.length); } at.stop(); at.release(); }).start(); });
+          }}
+          void refreshVault(LinearLayout v, SharedPreferences sp) {
+          v.removeAllViews(); EditText note = new EditText(this); note.setHint("Секретная заметка или пароль"); note.setTextColor(-1); note.setHintTextColor(0xFF888888); v.addView(note);
+          Button add = new Button(this); add.setText("Сохранить в сейф"); v.addView(add);
+          TextView list = new TextView(this); list.setTextColor(0xFF00E5FF); list.setTextSize(16); list.setPadding(0, 20, 0, 0); list.setText(sp.getString("data", "Пусто")); v.addView(list);
+          add.setOnClickListener(x -> { String d = sp.getString("data", "") + "\\n• " + note.getText().toString(); sp.edit().putString("data", d).apply(); note.setText(""); list.setText(d); });
           }}"""
-          open("app/src/main/java/com/gojo/game/MainActivity.java","w").write(java)
+          open("app/src/main/java/com/gojo/vault/MainActivity.java","w").write(java)
           '
           gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: Gojo-Game-APK
+          name: Gojo-Vault-Pro-APK
           path: app/build/outputs/apk/debug/app-debug.apk
